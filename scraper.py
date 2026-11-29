@@ -32,6 +32,8 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
+import nine_to_five
+
 CIF = "52031000"
 COMPANY = "CD ELECTRIC BIKE S.R.L."
 SEARCH_TERM = "CD ELECTRIC BIKE"
@@ -62,12 +64,8 @@ def fetch(url):
 
 
 def listing_urls():
-    """URL-urile anunțurilor publicate, din REST API-ul 9to5.ro."""
-    data = json.loads(fetch(API_LIST))
-    if not isinstance(data, list):
-        return []
-    return [row["link"] for row in data
-            if row.get("status") == "publish" and row.get("link")]
+    """URL-urile anunțurilor publicate (REST API, cu fallback pe HTML)."""
+    return nine_to_five.fetch_job_urls(SEARCH_TERM, API_LIST)
 
 
 def parse_job_posting(html):
